@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommerçeGo - Gestion de Commerce</title>
+    <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f7f9; }
+.app { max-width: 600px; margin: 0 auto; background: white; min-height: 100vh; display: flex; flex-direction: column; }
+.navbar { background: white; border-bottom: 1px solid #e1e3e6; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+.navbar h1 { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+.navbar-right { display: flex; gap: 12px; align-items: center; }
+.nav-btn { background: white; border: 1px solid #d8d8d8; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; color: #333; }
+.nav-btn:hover { background: #f5f5f5; }
+.login-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+.login-box { width: 100%; max-width: 380px; background: white; padding: 40px 28px; border: 1px solid #e1e3e6; border-radius: 8px; }
+.login-box h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #1a1a1a; }
+.login-box p { font-size: 13px; color: #666; margin-bottom: 28px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #333; }
+.form-group input { width: 100%; padding: 10px 12px; border: 1px solid #d8d8d8; border-radius: 6px; font-size: 14px; background: white; }
+.form-group input:focus { outline: none; border-color: #0071e3; box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.1); }
+.error { color: #d32f2f; font-size: 12px; margin-top: 4px; }
+.success-msg { background: #ecfdf5; color: #065f46; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; border-left: 3px solid #10b981; }
+.btn { padding: 10px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-primary { width: 100%; background: #0071e3; color: white; }
+.btn-primary:hover { background: #005ac1; }
+.btn-secondary { background: white; color: #333; border: 1px solid #d8d8d8; width: 100%; margin-top: 8px; }
+.btn-secondary:hover { background: #f9f9f9; }
+.dashboard { display: none; flex: 1; }
+.main-content { display: flex; flex: 1; }
+.sidebar { width: 180px; background: #f9fafb; border-right: 1px solid #e1e3e6; padding: 16px 0; display: flex; flex-direction: column; }
+.sidebar-title { font-size: 11px; font-weight: 600; color: #999; padding: 0 16px 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.sidebar-item { padding: 10px 16px; cursor: pointer; font-size: 13px; color: #666; border-left: 3px solid transparent; transition: all 0.2s; }
+.sidebar-item:hover { background: #f0f0f0; color: #333; }
+.sidebar-item.active { color: #0071e3; border-left-color: #0071e3; background: #f0f7ff; }
+.content { flex: 1; padding: 24px; }
+.header-section { margin-bottom: 24px; }
+.store-selector { display: flex; gap: 8px; margin-bottom: 16px; }
+.store-badge { background: #e8f4fd; color: #0071e3; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+.store-selector-btn { background: white; border: 1px dashed #d8d8d8; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; color: #0071e3; }
+.store-selector-btn:hover { background: #f9f9f9; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.metric-card { background: white; border: 1px solid #e1e3e6; padding: 16px; border-radius: 8px; }
+.metric-label { font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.metric-value { font-size: 28px; font-weight: 700; color: #0071e3; }
+.section-title { font-size: 16px; font-weight: 600; color: #1a1a1a; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.section { background: white; border: 1px solid #e1e3e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.action-btn { width: 100%; padding: 12px; background: #0071e3; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+.action-btn:hover { background: #005ac1; }
+.sales-list { max-height: 300px; overflow-y: auto; }
+.sale-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+.sale-item:last-child { border-bottom: none; }
+.sale-desc { font-weight: 500; color: #1a1a1a; }
+.sale-time { font-size: 11px; color: #999; margin-top: 2px; }
+.sale-amount { font-weight: 700; color: #0071e3; }
+.empty-state { text-align: center; padding: 30px 20px; color: #999; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.4); z-index: 1000; align-items: center; justify-content: center; }
+.modal.active { display: flex; }
+.modal-content { background: white; padding: 28px; border-radius: 8px; width: 90%; max-width: 420px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h3 { font-size: 16px; font-weight: 600; }
+.close-btn { background: none; border: none; font-size: 20px; color: #999; cursor: pointer; }
+.quick-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.quick-btn { padding: 10px; background: #f0f7ff; border: 1px solid #b3d9ff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #0071e3; transition: all 0.2s; font-size: 12px; }
+.quick-btn:hover { background: #d9e9f7; }
+.stats-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+.stats-row:last-child { border-bottom: none; }
+.stats-label { color: #666; }
+.stats-value { font-weight: 600; color: #0071e3; }
+    </style>
+</head>
+<body>
+<div class="app">
+  <div class="navbar">
+    <h1>CommerçeGo</h1>
+    <div class="navbar-right">
+      <button class="nav-btn" onclick="toggleLang()"><span id="langLabel">FR</span></button>
+      <button class="nav-btn" onclick="openModal('profileModal')" id="profileBtn">Profil</button>
+    </div>
+  </div>
+
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <h2 id="loginTitle">Connexion sécurisée</h2>
+      <p id="loginSubtitle">Accédez à votre tableau de bord</p>
+      
+      <div class="form-group">
+        <label id="storeName_label">Nom du commerce</label>
+        <input type="text" id="storeName" placeholder="Ex: Ma Boutique">
+        <div class="error" id="storeNameError"></div>
+      </div>
+
+      <div class="form-group">
+        <label id="email_label">Email</label>
+        <input type="email" id="email" placeholder="exemple@gmail.com">
+        <div class="error" id="emailError"></div>
+      </div>
+
+      <div class="form-group">
+        <label id="pin_label">Code PIN (4 chiffres)</label>
+        <input type="password" id="pin" placeholder="0000" maxlength="4">
+        <div class="error" id="pinError"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="login()" id="loginBtn">Connexion</button>
+      <button class="btn btn-secondary" onclick="toggleNewShop()" id="toggleNewBtn">Créer nouveau commerce</button>
+    </div>
+  </div>
+
+  <div id="dashboardScreen" class="dashboard">
+    <div class="main-content">
+      <div class="sidebar">
+        <div>
+          <div class="sidebar-title" id="menuTitle">Menu</div>
+          <div class="sidebar-item active" onclick="switchPage('dashboard')" id="nav-dashboard">📊 Tableau de bord</div>
+          <div class="sidebar-item" onclick="switchPage('ventes')" id="nav-ventes">📋 Ventes</div>
+          <div class="sidebar-item" onclick="switchPage('stats')" id="nav-stats">📈 Statistiques</div>
+          <div class="sidebar-item" onclick="switchPage('boutiques')" id="nav-boutiques">🏪 Mes boutiques</div>
+          <div class="sidebar-item" onclick="switchPage('settings')" id="nav-settings">⚙️ Paramètres</div>
+        </div>
+        <div style="border-top:1px solid #e1e3e6; padding-top:16px; margin-top:auto;">
+          <button class="btn btn-secondary" onclick="logout()" style="font-size:12px;" id="logoutBtn">Déconnexion</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="successMsg" class="success-msg" style="display:none;"></div>
+
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboard" style="display:block;">
+          <div class="header-section">
+            <h2 style="font-size:20px; margin-bottom:8px;" id="welcomeTitle">Tableau de bord</h2>
+            <div class="store-selector">
+              <div class="store-badge" id="currentStoreDisplay">Ma Boutique</div>
+              <button class="store-selector-btn" onclick="openModal('storeModal')" id="switchStoreBtn">Changer</button>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-card">
+              <div class="metric-label" id="todayLabel">Aujourd'hui</div>
+              <div class="metric-value" id="todayAmount">0 F</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label" id="monthLabel">Ce mois</div>
+              <div class="metric-value" id="monthAmount">0 F</div>
+            </div>
+          </div>
+
+          <button class="action-btn" onclick="openModal('saleModal')" id="addSaleBtn">+ Enregistrer une vente</button>
+
+          <div class="section">
+            <div class="section-title" id="recentSalesTitle">Ventes récentes</div>
+            <div id="salesList"></div>
+          </div>
+        </div>
+
+        <!-- VENTES PAGE -->
+        <div id="ventes" style="display:none;">
+          <h2 style="font-size:20px; margin-bottom:16px;" id="ventesTitle">Historique des ventes</h2>
+          <div class="section">
+            <div id="salesFullList"></div>
+          </div>
+        </div>
+
+        <!-- STATS PAGE -->
+        <div id="stats" style="display:none;">
+          <h2 style="font-size:20px; margin-bottom:16px;" id="statsTitle">Statistiques</h2>
+          <div class="section">
+            <div class="stats-row">
+              <span class="stats-label" id="avgDayLabel">Moyenne par jour</span>
+              <span class="stats-value" id="avgDay">0 F</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-label" id="bestDayLabel">Meilleur jour</span>
+              <span class="stats-value" id="bestDay">0 F</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-label" id="totalLabel">Total depuis le début</span>
+              <span class="stats-value" id="totalSales">0 F</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOUTIQUES PAGE -->
+        <div id="boutiques" style="display:none;">
+          <h2 style="font-size:20px; margin-bottom:16px;" id="boutiquesTitle">Mes boutiques</h2>
+          <div id="storesList"></div>
+          <button class="action-btn" onclick="openModal('newStoreModal')" id="newStoreBtn">+ Créer une nouvelle boutique</button>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="settings" style="display:none;">
+          <h2 style="font-size:20px; margin-bottom:16px;" id="settingsTitle">Paramètres</h2>
+          <div class="section">
+            <div style="margin-bottom:16px;">
+              <label style="font-size:12px; color:#666; display:block; margin-bottom:6px;" id="storeNameSettingsLabel">Nom du commerce</label>
+              <input type="text" id="storeNameSettings" readonly style="background:#f5f5f5; color:#999; width:100%; padding:8px 10px; border:1px solid #e1e3e6; border-radius:4px;">
+            </div>
+            <div style="margin-bottom:16px;">
+              <label style="font-size:12px; color:#666; display:block; margin-bottom:6px;" id="emailSettingsLabel">Email</label>
+              <input type="email" id="emailSettings" readonly style="background:#f5f5f5; color:#999; width:100%; padding:8px 10px; border:1px solid #e1e3e6; border-radius:4px;">
+            </div>
+            <button class="btn btn-secondary" onclick="logout()" id="logoutBtn2">Déconnexion</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Ajouter une vente -->
+<div id="saleModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="saleModalTitle">Nouvelle vente</h3>
+      <button class="close-btn" onclick="closeModal('saleModal')">&times;</button>
+    </div>
+
+    <div class="form-group">
+      <label id="amountLabel">Montant (FCFA)</label>
+      <input type="number" id="amount" placeholder="0" min="0">
+      <div class="error" id="amountError"></div>
+    </div>
+
+    <div>
+      <label style="font-size:12px; color:#666; display:block; margin-bottom:8px;" id="quickLabel">Montants rapides</label>
+      <div class="quick-amounts">
+        <button class="quick-btn" onclick="quickSale(5000)">5 000 F</button>
+        <button class="quick-btn" onclick="quickSale(10000)">10 000 F</button>
+        <button class="quick-btn" onclick="quickSale(25000)">25 000 F</button>
+        <button class="quick-btn" onclick="quickSale(50000)">50 000 F</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label id="descLabel">Description</label>
+      <input type="text" id="description" placeholder="Ex: Téléphone">
+    </div>
+
+    <button class="btn btn-primary" onclick="saveSale()" id="saveSaleBtn">Enregistrer</button>
+  </div>
+</div>
+
+<!-- MODAL: Changer de boutique -->
+<div id="storeModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="selectStoreTitle">Changer de boutique</h3>
+      <button class="close-btn" onclick="closeModal('storeModal')">&times;</button>
+    </div>
+    <div id="storesSelectList"></div>
+  </div>
+</div>
+
+<!-- MODAL: Nouvelle boutique -->
+<div id="newStoreModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="newStoreTitle">Créer une boutique</h3>
+      <button class="close-btn" onclick="closeModal('newStoreModal')">&times;</button>
+    </div>
+
+    <div class="form-group">
+      <label id="newStoreName_label">Nom de la boutique</label>
+      <input type="text" id="newStoreName">
+      <div class="error" id="newStoreNameError"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="createNewStore()" id="createStoreBtn">Créer</button>
+  </div>
+</div>
+
+<script>
+let lang = 'fr';
+let user = null;
+let currentStore = null;
+let stores = [];
+let sales = [];
+
+const trans = {
+  fr: {
+    loginTitle: 'Connexion sécurisée',
+    loginSubtitle: 'Accédez à votre tableau de bord',
+    storeName_label: 'Nom du commerce',
+    email_label: 'Email',
+    pin_label: 'Code PIN (4 chiffres)',
+    loginBtn: 'Connexion',
+    toggleNewBtn: 'Créer nouveau commerce',
+    welcomeTitle: 'Tableau de bord',
+    todayLabel: 'Aujourd\'hui',
+    monthLabel: 'Ce mois',
+    addSaleBtn: '+ Enregistrer une vente',
+    recentSalesTitle: 'Ventes récentes',
+    ventesTitle: 'Historique des ventes',
+    statsTitle: 'Statistiques',
+    boutiquesTitle: 'Mes boutiques',
+    settingsTitle: 'Paramètres',
+    saleModalTitle: 'Nouvelle vente',
+    amountLabel: 'Montant (FCFA)',
+    quickLabel: 'Montants rapides',
+    descLabel: 'Description',
+    saveSaleBtn: 'Enregistrer',
+    avgDayLabel: 'Moyenne par jour',
+    bestDayLabel: 'Meilleur jour',
+    totalLabel: 'Total depuis le début',
+    selectStoreTitle: 'Changer de boutique',
+    newStoreTitle: 'Créer une boutique',
+    newStoreName_label: 'Nom de la boutique',
+    createStoreBtn: 'Créer',
+    switchStoreBtn: 'Changer',
+    newStoreBtn: '+ Créer une nouvelle boutique',
+    profileBtn: 'Profil',
+    logoutBtn: 'Déconnexion',
+    menuTitle: 'Menu',
+    storeNameSettingsLabel: 'Nom du commerce',
+    emailSettingsLabel: 'Email',
+    successMsg: 'Vente enregistrée'
+  },
+  wo: {
+    loginTitle: 'Jàng yu baax',
+    loginSubtitle: 'Wèwé sa yoonu',
+    storeName_label: 'Saxal ub butike',
+    email_label: 'Email',
+    pin_label: 'Kod PIN (4 xifar)',
+    loginBtn: 'Jàng',
+    toggleNewBtn: 'Sonn butike bu bees',
+    welcomeTitle: 'Yoonu sa',
+    todayLabel: 'Tay',
+    monthLabel: 'Wees',
+    addSaleBtn: '+ Rakq gaynde',
+    recentSalesTitle: 'Gaynde yu skëpp',
+    ventesTitle: 'Gaynde a jota',
+    statsTitle: 'Xaalaat',
+    boutiquesTitle: 'Sama butike',
+    settingsTitle: 'Kuruus',
+    saleModalTitle: 'Gaynde bu bees',
+    amountLabel: 'Montant (FCFA)',
+    quickLabel: 'Montant gaaw gaaw',
+    descLabel: 'Nisenal',
+    saveSaleBtn: 'Rakq',
+    avgDayLabel: 'Gaynde moyân',
+    bestDayLabel: 'Gaynde bu neex',
+    totalLabel: 'Gaynde a jota',
+    selectStoreTitle: 'Jëkëd butike',
+    newStoreTitle: 'Sonn butike',
+    newStoreName_label: 'Saxal butike',
+    createStoreBtn: 'Sonn',
+    switchStoreBtn: 'Jëkëd',
+    newStoreBtn: '+ Sonn butike bu bees',
+    profileBtn: 'Profil',
+    logoutBtn: 'Jeex',
+    menuTitle: 'Jikka',
+    storeNameSettingsLabel: 'Saxal ub butike',
+    emailSettingsLabel: 'Email',
+    successMsg: 'Gaynde joga'
+  }
+};
+
+function t(key) { return trans[lang][key] || trans['fr'][key]; }
+
+function updateUI() {
+  document.getElementById('loginTitle').textContent = t('loginTitle');
+  document.getElementById('loginSubtitle').textContent = t('loginSubtitle');
+  document.getElementById('storeName_label').textContent = t('storeName_label');
+  document.getElementById('email_label').textContent = t('email_label');
+  document.getElementById('pin_label').textContent = t('pin_label');
+  document.getElementById('loginBtn').textContent = t('loginBtn');
+  document.getElementById('welcomeTitle').textContent = t('welcomeTitle');
+  document.getElementById('todayLabel').textContent = t('todayLabel');
+  document.getElementById('monthLabel').textContent = t('monthLabel');
+  document.getElementById('addSaleBtn').textContent = t('addSaleBtn');
+  document.getElementById('recentSalesTitle').textContent = t('recentSalesTitle');
+  document.getElementById('saleModalTitle').textContent = t('saleModalTitle');
+  document.getElementById('amountLabel').textContent = t('amountLabel');
+  document.getElementById('descLabel').textContent = t('descLabel');
+  document.getElementById('saveSaleBtn').textContent = t('saveSaleBtn');
+  document.getElementById('profileBtn').textContent = t('profileBtn');
+}
+
+function toggleLang() {
+  lang = lang === 'fr' ? 'wo' : 'fr';
+  document.getElementById('langLabel').textContent = lang.toUpperCase();
+  updateUI();
+}
+
+function login() {
+  const storeName = document.getElementById('storeName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pin = document.getElementById('pin').value.trim();
+
+  document.getElementById('storeNameError').textContent = '';
+  document.getElementById('emailError').textContent = '';
+  document.getElementById('pinError').textContent = '';
+
+  if (!storeName) {
+    document.getElementById('storeNameError').textContent = 'Remplissez le nom';
+    return;
+  }
+  if (!email || !email.includes('@')) {
+    document.getElementById('emailError').textContent = 'Email invalide';
+    return;
+  }
+  if (pin.length !== 4 || !/^\d+$/.test(pin)) {
+    document.getElementById('pinError').textContent = 'PIN = 4 chiffres';
+    return;
+  }
+
+  user = { name: storeName, email: email, pin: pin };
+  localStorage.setItem('commercego_user', JSON.stringify(user));
+  
+  stores = JSON.parse(localStorage.getItem('commercego_stores')) || [];
+  if (stores.length === 0) {
+    stores = [{ id: Date.now(), name: storeName }];
+    localStorage.setItem('commercego_stores', JSON.stringify(stores));
+  }
+  
+  currentStore = stores[0];
+  loadSales();
+
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboardScreen').style.display = 'flex';
+  document.getElementById('currentStoreDisplay').textContent = currentStore.name;
+  document.getElementById('storeNameSettings').value = currentStore.name;
+  document.getElementById('emailSettings').value = email;
+  refreshDashboard();
+}
+
+function logout() {
+  localStorage.removeItem('commercego_user');
+  localStorage.removeItem('commercego_stores');
+  user = null;
+  currentStore = null;
+  stores = [];
+  sales = [];
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('dashboardScreen').style.display = 'none';
+  document.getElementById('storeName').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('pin').value = '';
+}
+
+function saveSale() {
+  const amount = parseInt(document.getElementById('amount').value);
+  const desc = document.getElementById('description').value.trim() || 'Vente';
+
+  document.getElementById('amountError').textContent = '';
+
+  if (!amount || amount <= 0) {
+    document.getElementById('amountError').textContent = 'Montant invalide';
+    return;
+  }
+
+  sales.push({
+    id: Date.now(),
+    amount: amount,
+    desc: desc,
+    date: new Date().toISOString()
+  });
+
+  localStorage.setItem(currentStore.id + '_sales', JSON.stringify(sales));
+  closeModal('saleModal');
+  document.getElementById('amount').value = '';
+  document.getElementById('description').value = '';
+  refreshDashboard();
+  showSuccess();
+}
+
+function showSuccess() {
+  const msg = document.getElementById('successMsg');
+  msg.textContent = t('successMsg');
+  msg.style.display = 'block';
+  setTimeout(() => { msg.style.display = 'none'; }, 3000);
+}
+
+function quickSale(amount) {
+  document.getElementById('amount').value = amount;
+}
+
+function loadSales() {
+  if (!currentStore) return;
+  sales = JSON.parse(localStorage.getItem(currentStore.id + '_sales')) || [];
+}
+
+function refreshDashboard() {
+  loadSales();
+  updateStats();
+  displaySales();
+}
+
+function updateStats() {
+  const today = new Date().toDateString();
+  const todaySales = sales.filter(s => new Date(s.date).toDateString() === today);
+  const todayTotal = todaySales.reduce((sum, s) => sum + s.amount, 0);
+  document.getElementById('todayAmount').textContent = todayTotal.toLocaleString('fr-FR') + ' F';
+
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  const monthSales = sales.filter(s => new Date(s.date) >= monthStart);
+  const monthTotal = monthSales.reduce((sum, s) => sum + s.amount, 0);
+  document.getElementById('monthAmount').textContent = monthTotal.toLocaleString('fr-FR') + ' F';
+
+  const daysWithSales = new Set(monthSales.map(s => new Date(s.date).toDateString()));
+  const avgDaily = daysWithSales.size > 0 ? Math.round(monthTotal / daysWithSales.size) : 0;
+  document.getElementById('avgDay').textContent = avgDaily.toLocaleString('fr-FR') + ' F';
+
+  let bestDay = 0;
+  monthSales.forEach(s => {
+    const day = new Date(s.date).toDateString();
+    let dayTotal = 0;
+    monthSales.forEach(x => { if (new Date(x.date).toDateString() === day) dayTotal += x.amount; });
+    bestDay = Math.max(bestDay, dayTotal);
+  });
+  document.getElementById('bestDay').textContent = bestDay.toLocaleString('fr-FR') + ' F';
+
+  const totalAll = sales.reduce((sum, s) => sum + s.amount, 0);
+  document.getElementById('totalSales').textContent = totalAll.toLocaleString('fr-FR') + ' F';
+}
+
+function displaySales() {
+  const today = new Date().toDateString();
+  const todaySales = sales.filter(s => new Date(s.date).toDateString() === today);
+
+  const list = document.getElementById('salesList');
+  if (todaySales.length === 0) {
+    list.innerHTML = '<div class="empty-state">Aucune vente pour aujourd\'hui</div>';
+    return;
+  }
+
+  list.innerHTML = todaySales.reverse().map(s => `
+    <div class="sale-item">
+      <div><div class="sale-desc">${s.desc}</div><div class="sale-time">${new Date(s.date).toLocaleTimeString('fr-FR')}</div></div>
+      <div class="sale-amount">${s.amount.toLocaleString('fr-FR')} F</div>
+    </div>
+  `).join('');
+
+  const fullList = document.getElementById('salesFullList');
+  if (sales.length === 0) {
+    fullList.innerHTML = '<div class="empty-state">Aucune vente enregistrée</div>';
+    return;
+  }
+
+  fullList.innerHTML = sales.reverse().map(s => `
+    <div class="sale-item">
+      <div><div class="sale-desc">${s.desc}</div><div class="sale-time">${new Date(s.date).toLocaleString('fr-FR')}</div></div>
+      <div class="sale-amount">${s.amount.toLocaleString('fr-FR')} F</div>
+    </div>
+  `).join('');
+}
+
+function switchPage(page) {
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[onclick="switchPage('${page}')"]`).classList.add('active');
+  
+  document.querySelectorAll('[id^="nav-"]').forEach(el => {
+    if (!el.id.includes('dashboard')) {
+      const pageId = el.id.replace('nav-', '');
+      document.getElementById(pageId).style.display = 'none';
+    }
+  });
+  
+  document.getElementById(page).style.display = 'block';
+  
+  if (page === 'boutiques') displayStores();
+}
+
+function displayStores() {
+  const list = document.getElementById('storesList');
+  list.innerHTML = stores.map(s => `
+    <div class="section" style="margin-bottom:12px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:500;">${s.name}</span>
+        <button class="nav-btn" onclick="switchToStore(${s.id})">Aller</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchToStore(storeId) {
+  currentStore = stores.find(s => s.id === storeId);
+  loadSales();
+  document.getElementById('currentStoreDisplay').textContent = currentStore.name;
+  refreshDashboard();
+  switchPage('dashboard');
+}
+
+function createNewStore() {
+  const name = document.getElementById('newStoreName').value.trim();
+  document.getElementById('newStoreNameError').textContent = '';
+
+  if (!name) {
+    document.getElementById('newStoreNameError').textContent = 'Entrez un nom';
+    return;
+  }
+
+  stores.push({ id: Date.now(), name: name });
+  localStorage.setItem('commercego_stores', JSON.stringify(stores));
+  closeModal('newStoreModal');
+  document.getElementById('newStoreName').value = '';
+  displayStores();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  if (id === 'storeModal') {
+    const list = document.getElementById('storesSelectList');
+    list.innerHTML = stores.map(s => `
+      <div style="padding:10px; cursor:pointer; border:1px solid #e1e3e6; border-radius:6px; margin-bottom:8px;" onclick="switchToStore(${s.id}); closeModal('storeModal')">${s.name}</div>
+    `).join('');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function toggleNewShop() {
+  openModal('newStoreModal');
+}
+
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('commercego_user');
+  if (saved) {
+    user = JSON.parse(saved);
+    stores = JSON.parse(localStorage.getItem('commercego_stores')) || [];
+    if (stores.length > 0) {
+      currentStore = stores[0];
+      loadSales();
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboardScreen').style.display = 'flex';
+      document.getElementById('currentStoreDisplay').textContent = currentStore.name;
+      document.getElementById('storeNameSettings').value = currentStore.name;
+      document.getElementById('emailSettings').value = user.email;
+      refreshDashboard();
+    }
+  }
+  updateUI();
+});
+</script>
+</body>
+</html>
